@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Form Photo Fixer — Offline Photo &amp; Signature Workspace</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Application Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="9" cy="9.5" r="2" />
+              <path d="M21 15l-4.5-4.5L7 20" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Form Photo Fixer</h1>
+            <p class="brand-subtitle">Offline Photograph &amp; Signature Preparation Dashboard</p>
+          </div>
+        </div>
+
+        <div class="header-badges">
+          <span class="badge badge-offline" title="All image processing happens locally in your browser">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            100% Offline &amp; Private
+          </span>
+          <span class="badge badge-version">Version 1.5 • Complete Offline Workflow</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard">
+      <!-- Status Overview Bar -->
+      <section class="status-bar" aria-label="Upload status overview">
+        <div class="status-summary">
+          <div class="status-pill" id="photo-status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Photograph: <strong id="photo-status-text">Not uploaded</strong></span>
+          </div>
+          <div class="status-pill" id="signature-status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Signature: <strong id="signature-status-text">Not uploaded</strong></span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-all-btn" disabled>
+          Clear All
+        </button>
+      </section>
+
+      <!-- Form Preset & Target Specifications Panel -->
+      <section class="preset-panel" aria-label="Form preset selection">
+        <div class="preset-header">
+          <div class="preset-select-group">
+            <label for="preset-select" class="preset-label">Form Preset</label>
+            <select id="preset-select" class="preset-select">
+              <optgroup label="Demo Presets (Unverified)" id="demo-presets-group">
+                <option value="demo-passport">Demo: Standard Portrait (Unverified)</option>
+                <option value="demo-exam">Demo: Exam Application (Unverified)</option>
+                <option value="demo-id">Demo: Square ID Card (Unverified)</option>
+              </optgroup>
+              <optgroup label="Saved Custom Presets" id="custom-presets-group"></optgroup>
+            </select>
+            <span class="preset-badge preset-badge-demo" id="preset-type-badge">
+              Demo Preset (Unverified)
+            </span>
+          </div>
+
+          <div class="preset-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="new-preset-btn">
+              + New Custom Preset
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="edit-preset-btn" hidden>
+              Edit Preset
+            </button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="delete-preset-btn" hidden>
+              Delete Preset
+            </button>
+          </div>
+        </div>
+
+        <div class="preset-specs" aria-label="Selected preset requirements">
+          <div class="spec-chip">
+            <span class="spec-label">Photo Target:</span>
+            <strong id="spec-photo-summary">350 × 450 px • Max 50 KB</strong>
+          </div>
+          <div class="spec-chip">
+            <span class="spec-label">Signature Target:</span>
+            <strong id="spec-signature-summary">300 × 100 px • Max 30 KB</strong>
+          </div>
+        </div>
+
+        <!-- Custom Preset Create / Edit Form -->
+        <form class="custom-preset-form" id="custom-preset-form" novalidate hidden>
+          <div class="custom-form-header">
+            <h3 class="custom-form-title" id="custom-form-title">Create Custom Preset</h3>
+            <span class="custom-form-hint">Saved locally in your browser (offline)</span>
+          </div>
+
+          <label class="field field-full">
+            <span>Preset Name</span>
+            <input
+              type="text"
+              id="custom-preset-name"
+              maxlength="50"
+              placeholder="e.g., College Admission Form 2026"
+            />
+          </label>
+
+          <div class="custom-group">
+            <h4 class="custom-group-title">Photograph Target (50–4000 px, 5–5000 KB)</h4>
+            <div class="custom-fields">
+              <label class="field">
+                <span>Width (px)</span>
+                <input type="number" id="custom-photo-width" min="50" max="4000" step="1" value="350" />
+              </label>
+              <label class="field">
+                <span>Height (px)</span>
+                <input type="number" id="custom-photo-height" min="50" max="4000" step="1" value="450" />
+              </label>
+              <label class="field">
+                <span>Max Size (KB)</span>
+                <input type="number" id="custom-photo-max-kb" min="5" max="5000" step="1" value="50" />
+              </label>
+            </div>
+          </div>
+
+          <div class="custom-group">
+            <h4 class="custom-group-title">Signature Target (50–4000 px W, 30–4000 px H, 5–5000 KB)</h4>
+            <div class="custom-fields">
+              <label class="field">
+                <span>Width (px)</span>
+                <input type="number" id="custom-sig-width" min="50" max="4000" step="1" value="300" />
+              </label>
+              <label class="field">
+                <span>Height (px)</span>
+                <input type="number" id="custom-sig-height" min="30" max="4000" step="1" value="100" />
+              </label>
+              <label class="field">
+                <span>Max Size (KB)</span>
+                <input type="number" id="custom-sig-max-kb" min="5" max="5000" step="1" value="30" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Custom Preset Validation Error -->
+          <div class="error-banner field-full" id="custom-preset-error" role="alert" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span class="error-text" id="custom-preset-error-text"></span>
+          </div>
+
+          <div class="custom-form-actions field-full">
+            <button type="button" class="btn btn-ghost btn-sm" id="cancel-preset-btn">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary btn-sm" id="save-preset-btn">
+              Save Preset
+            </button>
+          </div>
+        </form>
+
+        <p class="preset-note" id="preset-note">
+          Note: Demo presets use sample dimensions and limits only. Verify against your official application form instructions or create a <strong>Custom Preset</strong>.
+        </p>
+      </section>
+
+      <!-- Two-Column Workspace Grid -->
+      <section class="upload-grid" aria-label="Image upload and crop sections">
+        <!-- Card 1: Photograph Upload & Crop -->
+        <article class="upload-card" id="photo-card" data-slot="photo">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon card-icon-photo" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
+              <div>
+                <h2 class="card-title">Photograph</h2>
+                <p class="card-subtitle">Upload, position face inside guide, and crop locally</p>
+              </div>
+            </div>
+            <span class="format-tag">JPG / PNG / WebP</span>
+          </div>
+
+          <!-- Hidden File Input -->
+          <input
+            type="file"
+            id="photo-input"
+            class="sr-only"
+            accept="image/jpeg,image/png,image/webp"
+            aria-label="Upload photograph"
+          />
+
+          <!-- Drag-and-Drop Zone -->
+          <div
+            class="dropzone"
+            id="photo-dropzone"
+            role="button"
+            tabindex="0"
+            aria-label="Upload photograph by clicking or dragging and dropping an image file"
+          >
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <p class="dropzone-primary">Drag &amp; drop your photograph here</p>
+            <p class="dropzone-secondary">or <span class="browse-link">browse from your device</span></p>
+            <p class="dropzone-hint">Supports landscape, portrait &amp; large phone photos • Processed locally</p>
+          </div>
+
+          <!-- Error Banner -->
+          <div class="error-banner" id="photo-error" role="alert" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span class="error-text" id="photo-error-text"></span>
+          </div>
+
+          <!-- Workspace Panel (Hidden until uploaded) -->
+          <div class="preview-panel" id="photo-preview-panel" hidden>
+            <!-- Cropper Toolbar -->
+            <div class="crop-toolbar">
+              <div class="crop-toggles">
+                <label class="toggle-label">
+                  <input type="checkbox" id="photo-lock-ratio" checked />
+                  <span>Lock aspect ratio</span>
+                </label>
+                <label class="toggle-label">
+                  <input type="checkbox" id="photo-face-guide-toggle" checked />
+                  <span>Face guide</span>
+                </label>
+              </div>
+              <span class="crop-readout" id="photo-crop-readout" aria-live="polite">Selection: —</span>
+            </div>
+
+            <!-- Interactive Crop Stage -->
+            <div class="crop-stage-wrapper">
+              <div class="crop-stage" id="photo-crop-stage">
+                <img id="photo-preview-img" alt="Uploaded photograph for cropping" draggable="false" />
+                <div class="crop-box" id="photo-crop-box" tabindex="0" role="application" aria-label="Photograph crop selection. Drag to move or use arrow keys to nudge." title="Drag to move or use arrow keys to nudge">
+                  <div class="crop-grid" aria-hidden="true"></div>
+                  <!-- Face-Position Guide Overlay -->
+                  <div class="face-guide" id="photo-face-guide" aria-hidden="true">
+                    <svg viewBox="0 0 200 240" preserveAspectRatio="none" class="face-guide-svg">
+                      <!-- Head oval -->
+                      <ellipse cx="100" cy="96" rx="46" ry="60" class="face-guide-oval" />
+                      <!-- Eye-level horizontal line -->
+                      <line x1="58" y1="88" x2="142" y2="88" class="face-guide-eyeline" />
+                      <!-- Shoulder arc -->
+                      <path d="M 32 236 C 36 184, 65 170, 100 170 C 135 170, 164 184, 168 236" class="face-guide-shoulders" />
+                    </svg>
+                    <span class="face-guide-label">Align head inside oval</span>
+                  </div>
+                  <!-- Resize Handles -->
+                  <span class="crop-handle handle-nw" data-handle="nw" aria-hidden="true"></span>
+                  <span class="crop-handle handle-ne" data-handle="ne" aria-hidden="true"></span>
+                  <span class="crop-handle handle-sw" data-handle="sw" aria-hidden="true"></span>
+                  <span class="crop-handle handle-se" data-handle="se" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Crop Action Buttons -->
+            <div class="crop-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="photo-reset-crop-btn">
+                Reset Crop
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="photo-apply-crop-btn">
+                Apply Crop &amp; Compress
+              </button>
+            </div>
+
+            <!-- JPEG Compression Controls -->
+            <div class="compression-controls" aria-label="Photograph compression settings">
+              <div class="compression-row">
+                <label class="toggle-label">
+                  <input type="checkbox" id="photo-auto-compress" checked />
+                  <span>Auto-reduce quality to fit KB limit</span>
+                </label>
+                <span class="quality-badge" id="photo-quality-label">Quality: 90%</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">JPEG Quality</span>
+                <input
+                  type="range"
+                  id="photo-quality-slider"
+                  min="10"
+                  max="100"
+                  step="1"
+                  value="90"
+                  aria-label="Photograph JPEG quality"
+                />
+              </div>
+            </div>
+
+            <!-- Cropped & Compressed Result Preview -->
+            <div class="cropped-result" id="photo-cropped-result" hidden>
+              <div class="cropped-result-header">
+                <span class="cropped-badge">Processed Output</span>
+                <span class="preset-status-pill" id="photo-preset-status">Checking...</span>
+              </div>
+              <div class="output-summary-grid" aria-label="Final photograph output details">
+                <div class="output-stat">
+                  <span class="output-stat-label">Final Dimensions</span>
+                  <strong id="photo-final-dimensions">—</strong>
+                </div>
+                <div class="output-stat">
+                  <span class="output-stat-label">Format</span>
+                  <strong id="photo-final-format">JPEG</strong>
+                </div>
+                <div class="output-stat">
+                  <span class="output-stat-label">Final Size</span>
+                  <strong id="photo-comp-kb">—</strong>
+                </div>
+                <div class="output-stat">
+                  <span class="output-stat-label">Original Size</span>
+                  <strong id="photo-orig-kb">—</strong>
+                </div>
+              </div>
+              <div class="cropped-frame">
+                <img id="photo-cropped-img" alt="Processed photograph preview" />
+              </div>
+              <p class="validation-note" id="photo-validation-note" hidden></p>
+              <div class="download-actions">
+                <button type="button" class="btn btn-success btn-full" id="photo-download-btn" disabled>
+                  Download Photograph (JPEG)
+                </button>
+              </div>
+            </div>
+
+            <!-- Original File Metadata -->
+            <dl class="meta-grid" aria-label="Photograph file details">
+              <div class="meta-item meta-item-full">
+                <dt>File Name</dt>
+                <dd id="photo-file-name" title="">—</dd>
+              </div>
+              <div class="meta-item">
+                <dt>Original Dimensions</dt>
+                <dd id="photo-dimensions">—</dd>
+              </div>
+              <div class="meta-item">
+                <dt>Original File Size</dt>
+                <dd id="photo-file-size">—</dd>
+              </div>
+            </dl>
+
+            <div class="card-actions">
+              <button type="button" class="btn btn-secondary" id="photo-replace-btn">
+                Replace Photo
+              </button>
+              <button type="button" class="btn btn-danger-outline" id="photo-clear-btn">
+                Remove Photo
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Signature Upload & Crop -->
+        <article class="upload-card" id="signature-card" data-slot="signature">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-icon card-icon-signature" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                  <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                  <path d="M2 2l7.586 7.586" />
+                </svg>
+              </span>
+              <div>
+                <h2 class="card-title">Signature</h2>
+                <p class="card-subtitle">Upload and trim extra whitespace around your signature</p>
+              </div>
+            </div>
+            <span class="format-tag">JPG / PNG / WebP</span>
+          </div>
+
+          <!-- Hidden File Input -->
+          <input
+            type="file"
+            id="signature-input"
+            class="sr-only"
+            accept="image/jpeg,image/png,image/webp"
+            aria-label="Upload signature"
+          />
+
+          <!-- Drag-and-Drop Zone -->
+          <div
+            class="dropzone"
+            id="signature-dropzone"
+            role="button"
+            tabindex="0"
+            aria-label="Upload signature by clicking or dragging and dropping an image file"
+          >
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <p class="dropzone-primary">Drag &amp; drop your signature here</p>
+            <p class="dropzone-secondary">or <span class="browse-link">browse from your device</span></p>
+            <p class="dropzone-hint">Supports JPG, PNG, and WebP • Processed locally</p>
+          </div>
+
+          <!-- Error Banner -->
+          <div class="error-banner" id="signature-error" role="alert" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span class="error-text" id="signature-error-text"></span>
+          </div>
+
+          <!-- Workspace Panel (Hidden until uploaded) -->
+          <div class="preview-panel" id="signature-preview-panel" hidden>
+            <!-- Cropper Toolbar -->
+            <div class="crop-toolbar">
+              <div class="crop-toggles">
+                <label class="toggle-label">
+                  <input type="checkbox" id="signature-lock-ratio" />
+                  <span>Lock aspect ratio</span>
+                </label>
+              </div>
+              <span class="crop-readout" id="signature-crop-readout" aria-live="polite">Selection: —</span>
+            </div>
+
+            <!-- Interactive Crop Stage -->
+            <div class="crop-stage-wrapper crop-stage-wrapper-signature">
+              <div class="crop-stage" id="signature-crop-stage">
+                <img id="signature-preview-img" alt="Uploaded signature for cropping" draggable="false" />
+                <div class="crop-box" id="signature-crop-box" tabindex="0" role="application" aria-label="Signature crop selection. Drag to move or use arrow keys to nudge." title="Drag to move or use arrow keys to nudge">
+                  <div class="crop-grid" aria-hidden="true"></div>
+                  <!-- Resize Handles -->
+                  <span class="crop-handle handle-nw" data-handle="nw" aria-hidden="true"></span>
+                  <span class="crop-handle handle-ne" data-handle="ne" aria-hidden="true"></span>
+                  <span class="crop-handle handle-sw" data-handle="sw" aria-hidden="true"></span>
+                  <span class="crop-handle handle-se" data-handle="se" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Crop Action Buttons -->
+            <div class="crop-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="signature-reset-crop-btn">
+                Reset Crop
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="signature-apply-crop-btn">
+                Apply Crop &amp; Compress
+              </button>
+            </div>
+
+            <!-- JPEG Compression Controls -->
+            <div class="compression-controls" aria-label="Signature compression settings">
+              <div class="compression-row">
+                <label class="toggle-label">
+                  <input type="checkbox" id="signature-auto-compress" checked />
+                  <span>Auto-reduce quality to fit KB limit</span>
+                </label>
+                <span class="quality-badge" id="signature-quality-label">Quality: 90%</span>
+              </div>
+              <div class="slider-row">
+                <span class="slider-label">JPEG Quality</span>
+                <input
+                  type="range"
+                  id="signature-quality-slider"
+                  min="10"
+                  max="100"
+                  step="1"
+                  value="90"
+                  aria-label="Signature JPEG quality"
+                />
+              </div>
+            </div>
+
+            <!-- Cropped & Compressed Result Preview -->
+            <div class="cropped-result" id="signature-cropped-result" hidden>
+              <div class="cropped-result-header">
+                <span class="cropped-badge">Processed Output</span>
+                <span class="preset-status-pill" id="signature-preset-status">Checking...</span>
+              </div>
+              <div class="output-summary-grid" aria-label="Final signature output details">
+                <div class="output-stat">
+                  <span class="output-stat-label">Final Dimensions</span>
+                  <strong id="signature-final-dimensions">—</strong>
+                </div>
+                <div class="output-stat">
+                  <span class="output-stat-label">Format</span>
+                  <strong id="signature-final-format">JPEG</strong>
+                </div>
+                <div class="output-stat">
+                  <span class="output-stat-label">Final Size</span>
+                  <strong id="signature-comp-kb">—</strong>
+                </div>
+                <div class="output-stat">
+                  <span class="output-stat-label">Original Size</span>
+                  <strong id="signature-orig-kb">—</strong>
+                </div>
+              </div>
+              <div class="cropped-frame cropped-frame-signature">
+                <img id="signature-cropped-img" alt="Processed signature preview" />
+              </div>
+              <p class="validation-note" id="signature-validation-note" hidden></p>
+              <div class="download-actions">
+                <button type="button" class="btn btn-success btn-full" id="signature-download-btn" disabled>
+                  Download Signature (JPEG)
+                </button>
+              </div>
+            </div>
+
+            <!-- Original File Metadata -->
+            <dl class="meta-grid" aria-label="Signature file details">
+              <div class="meta-item meta-item-full">
+                <dt>File Name</dt>
+                <dd id="signature-file-name" title="">—</dd>
+              </div>
+              <div class="meta-item">
+                <dt>Original Dimensions</dt>
+                <dd id="signature-dimensions">—</dd>
+              </div>
+              <div class="meta-item">
+                <dt>Original File Size</dt>
+                <dd id="signature-file-size">—</dd>
+              </div>
+            </dl>
+
+            <div class="card-actions">
+              <button type="button" class="btn btn-secondary" id="signature-replace-btn">
+                Replace Signature
+              </button>
+              <button type="button" class="btn btn-danger-outline" id="signature-clear-btn">
+                Remove Signature
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Form Photo Fixer • Local HTML5 Canvas Processing • All files stay on your device.</p>
+    </footer>
+  </div>
+
+  <!-- Download Success Notification Toast -->
+  <div class="toast" id="download-toast" role="status" aria-live="polite" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+      <polyline points="22 4 12 14.01 9 11.01" />
+    </svg>
+    <span id="download-toast-text"></span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
